@@ -1,0 +1,62 @@
+# Root
+.env
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# React build
+rental-management-ui/build/
+rental-management-ui/.cache/
+rental-management-ui/coverage/
+
+# Vite/CRA/Turbopack caches
+rental-management-ui/.vite/
+.rpt2_cache/
+.turbopack/
+.next/
+
+# TypeScript
+rental-management-ui/*.tsbuildinfo
+rental-management-ui/tsconfig.tsbuildinfo
+
+# .NET build
+**/bin/
+**/obj/
+**/*.user
+*.suo
+*.userprefs
+*.rsuser
+*.sln.docstates
+
+# Visual Studio
+.vs/
+
+# Logs
+logs/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Coverage
+coverage/
+
+# Local files
+uploads/
+RentalManagement.API/uploads/
+
+# OS files
+ehthumbs.db
+Icon?
+
+# Misc
+*.swp
+*.swo

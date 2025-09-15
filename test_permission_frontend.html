@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Permission Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; background-color: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #console-output { background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 10px; height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Permission System Frontend Test</h1>
+    
+    <div class="test-section info">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Open the browser console (F12) to see debug logs</li>
+            <li>Click "Test Login as PropertyManager" to login</li>
+            <li>Check the console for permission loading logs</li>
+            <li>Navigate to different pages to see permission checks</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test Actions:</h3>
+        <button onclick="testLogin()">Test Login as PropertyManager</button>
+        <button onclick="testPermissions()">Test Permission API</button>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Console Output:</h3>
+        <div id="console-output"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Quick Links:</h3>
+        <a href="http://localhost:3000" target="_blank">Frontend App (localhost:3000)</a><br>
+        <a href="http://localhost:5006/api/Settings/permissions/current-user" target="_blank">Permissions API</a>
+    </div>
+
+    <script>
+        // Capture console logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const consoleOutput = document.getElementById('console-output');
+        
+        function addToConsole(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.style.color = type === 'error' ? 'red' : type === 'warn' ? 'orange' : 'black';
+            div.textContent = `[${timestamp}] ${message}`;
+            consoleOutput.appendChild(div);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToConsole(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToConsole(args.join(' '), 'error');
+        };
+        
+        async function testLogin() {
+            try {
+                console.log('🔄 Testing login as PropertyManager...');
+                const response = await fetch('http://localhost:5006/api/Auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'manager@rentmanager.com',
+                        password: 'password123'
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('✅ Login response:', data);
+                
+                if (data.accessToken) {
+                    localStorage.setItem('token', data.accessToken);
+                    console.log('💾 Token saved to localStorage');
+                }
+            } catch (error) {
+                console.error('❌ Login failed:', error);
+            }
+        }
+        
+        async function testPermissions() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.error('❌ No token found. Please login first.');
+                    return;
+                }
+                
+                console.log('🔄 Testing permissions API...');
+                const response = await fetch('http://localhost:5006/api/Settings/permissions/current-user', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('✅ Permissions response:', data);
+            } catch (error) {
+                console.error('❌ Permissions test failed:', error);
+            }
+        }
+        
+        function clearConsole() {
+            consoleOutput.innerHTML = '';
+        }
+        
+        // Auto-test on page load
+        window.onload = function() {
+            console.log('🚀 Permission test page loaded');
+            console.log('📝 Open the main app at http://localhost:3000 and login as PropertyManager to see permission logs');
+        };
+    </script>
+</body>
+</html>
+
+
+

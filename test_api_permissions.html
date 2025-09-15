@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API Permissions</title>
+</head>
+<body>
+    <h1>Test API Permissions</h1>
+    <div id="results"></div>
+    
+    <script>
+        async function testPermissions() {
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                // First, let's login as PropertyManager
+                const loginResponse = await fetch('http://localhost:5000/api/Auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'manager@rentmanager.com',
+                        password: 'password123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                resultsDiv.innerHTML += '<h2>Login Response:</h2><pre>' + JSON.stringify(loginData, null, 2) + '</pre>';
+                
+                if (loginData.token) {
+                    // Now test the permissions endpoint
+                    const permissionsResponse = await fetch('http://localhost:5000/api/Settings/permissions/current-user', {
+                        headers: {
+                            'Authorization': 'Bearer ' + loginData.token,
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const permissionsData = await permissionsResponse.json();
+                    resultsDiv.innerHTML += '<h2>Permissions Response:</h2><pre>' + JSON.stringify(permissionsData, null, 2) + '</pre>';
+                }
+                
+            } catch (error) {
+                resultsDiv.innerHTML += '<h2>Error:</h2><pre>' + error.message + '</pre>';
+            }
+        }
+        
+        // Run the test when page loads
+        window.onload = testPermissions;
+    </script>
+</body>
+</html>
+
+
+
